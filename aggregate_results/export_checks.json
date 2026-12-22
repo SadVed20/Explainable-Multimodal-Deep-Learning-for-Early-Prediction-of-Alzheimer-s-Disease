@@ -1,0 +1,17 @@
+{
+  "rows_verified": 209,
+  "features_verified": 7,
+  "matrix_splits_verified": [
+    "train",
+    "validation",
+    "test"
+  ],
+  "raw_files_excluded": 3,
+  "clinical_rows_verified": 373,
+  "mri_only_sessions": 0,
+  "missing_mri_visits": 164,
+  "group_review_all": 3,
+  "group_review_paired": 2,
+  "unusual_acquisition_counts": 1,
+  "result": "PASS"
+}

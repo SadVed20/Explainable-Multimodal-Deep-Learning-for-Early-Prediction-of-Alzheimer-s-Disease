@@ -1,0 +1,13 @@
+variable,source_missing,invalid_to_missing,unit_or_rule
+age,0,0,60 to 110; source units retained
+education,0,0,0 to 30; source units retained
+ses,19,0,1 to 5; source units retained
+mmse,2,0,0 to 30; source units retained
+cdr,0,0,0 to 3; source units retained
+visit,0,0,1 to 100; source units retained
+visit_day,0,0,0 to 36525; source units retained
+etiv,0,0,0 to 10000; source units retained
+nwbv,0,0,0 to 1; source units retained
+asf,0,0,0 to 10; source units retained
+sex,0,0,"{'M': 'M', 'MALE': 'M', 'F': 'F', 'FEMALE': 'F'}"
+hand,0,0,"{'R': 'R', 'RIGHT': 'R', 'L': 'L', 'LEFT': 'L'}"

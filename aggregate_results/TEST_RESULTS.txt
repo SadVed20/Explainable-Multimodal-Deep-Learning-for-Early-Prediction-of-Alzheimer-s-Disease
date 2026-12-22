@@ -1,0 +1,15 @@
+Windows verification on 20 December 2026
+
+Python 3.14.4, NumPy 2.4.4, pandas 2.3.3, scikit-learn 1.8.0,
+joblib 1.5.3, Matplotlib 3.10.9
+
+All 8 tests passed with python -m unittest discover -s tests -v.
+Synthetic tests cover Part 1 archive selection, rejecting an additional
+archive, missing or truncated payloads, volume ordering, changed cache
+contents, paired records, split isolation and a changed test matrix.
+
+The real Part 1 run passed both stages. All 1,849 files matched the
+archive and the 209 exported rows matched independent calculations.
+The scripts were run directly with Python on Windows. The double-click
+batch wrapper and a fresh virtual environment were not tested.
+Visual review and clinical provenance checks remain open.

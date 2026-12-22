@@ -1,0 +1,16 @@
+split,feature,missing_before
+train,age,0
+train,education,0
+train,ses,8
+train,mmse,0
+train,sex,0
+validation,age,0
+validation,education,0
+validation,ses,2
+validation,mmse,0
+validation,sex,0
+test,age,0
+test,education,0
+test,ses,0
+test,mmse,0
+test,sex,0

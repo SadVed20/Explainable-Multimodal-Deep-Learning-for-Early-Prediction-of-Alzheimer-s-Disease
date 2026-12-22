@@ -1,0 +1,8 @@
+feature
+numeric__age
+numeric__education
+numeric__ses
+numeric__mmse
+numeric__missingindicator_ses
+categorical__sex_F
+categorical__sex_M

@@ -1,0 +1,50 @@
+{
+  "patient_overlap": {
+    "train_vs_validation": 0,
+    "train_vs_test": 0,
+    "validation_vs_test": 0
+  },
+  "all_clinical_patients_assigned": true,
+  "all_visits_same_patient_split": true,
+  "exact_voxel_duplicate_cross_split": false,
+  "imputer_statistics_verified_against_training": true,
+  "features": [
+    "age",
+    "education",
+    "ses",
+    "mmse",
+    "sex"
+  ],
+  "target": "CDR > 0 (CDR=0 is negative; missing CDR excluded)",
+  "split_seed": 42,
+  "split_ratio": "approximately 70/15/15 by paired labeled patient; remaining clinical patients assigned separately",
+  "partitions": [
+    {
+      "split": "train",
+      "all_patients": 103,
+      "all_clinical_visits": 259,
+      "paired_labeled_patients": 57,
+      "paired_labeled_visits": 147,
+      "class_0": 84,
+      "class_1": 63
+    },
+    {
+      "split": "validation",
+      "all_patients": 28,
+      "all_clinical_visits": 67,
+      "paired_labeled_patients": 12,
+      "paired_labeled_visits": 31,
+      "class_0": 17,
+      "class_1": 14
+    },
+    {
+      "split": "test",
+      "all_patients": 19,
+      "all_clinical_visits": 47,
+      "paired_labeled_patients": 13,
+      "paired_labeled_visits": 31,
+      "class_0": 18,
+      "class_1": 13
+    }
+  ]
+}

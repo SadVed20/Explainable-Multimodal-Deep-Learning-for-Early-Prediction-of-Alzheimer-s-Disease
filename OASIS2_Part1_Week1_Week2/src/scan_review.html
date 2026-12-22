@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>OASIS-2 | Local MRI review</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0f1922;color:#edf5fa;margin:auto;max-width:1360px;padding:3vw;font:16px/1.5 'Segoe UI',sans-serif}
+header,nav,footer,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{color:#73ddd0;font-weight:650;letter-spacing:.09em;font-size:.8rem;border-bottom:1px solid #384d60;padding-bottom:15px}
+h1{font-size:clamp(22px,3vw,34px);margin:.6em 0 .1em}
+p,small,figcaption,#details{color:#acbecd}p{margin:6px 0 18px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+figure{background:#020508;margin:0;border-radius:8px;overflow:hidden}
+figure div{aspect-ratio:1;display:grid;place-items:center}
+canvas{display:block;max-width:100%;max-height:100%}
+figcaption{background:#1b2a38;padding:8px 14px;font-size:.88rem}
+button,select{background:#203344;color:inherit;border:1px solid #476074;font:inherit;border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:#73ddd0}button:disabled{opacity:.45;cursor:default}
+#export{background:#76dfcb;color:#122633;font-weight:650}
+input[type=range]{accent-color:#73ddd0;cursor:pointer;flex:1;min-width:110px}
+label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer{padding-top:20px;margin-top:20px;border-top:1px solid #384d60}
+small{display:block;margin-top:16px;max-width:88ch}#count{font-variant-numeric:tabular-nums}
+@media(max-width:700px){main{grid-template-columns:1fr}body{padding:18px}figure{max-width:450px;width:100%;margin:auto}}
+</style>
+<header><span>OASIS-2 &nbsp; / &nbsp; PART 1</span><span>PRIVATE &nbsp; · &nbsp; OFFLINE REVIEW</span></header>
+<div class="line"><h1 id="session"></h1><span id="count"></span></div>
+<p id="details"></p>
+<nav aria-label="Session navigation">
+<button id="prev">← Previous</button><input type="range" id="where" min="0" value="0" aria-label="Session index">
+<button id="next">Next →</button><select id="jump" aria-label="Jump to session"></select>
+</nav>
+<main>
+<figure><div><canvas></canvas></div><figcaption>Middle slice · array axis 1</figcaption></figure>
+<figure><div><canvas></canvas></div><figcaption>Middle slice · array axis 2</figcaption></figure>
+<figure><div><canvas></canvas></div><figcaption>Middle slice · array axis 3</figcaption></figure>
+</main>
+<div class="line">
+<label>Display gain <input id="gain" type="range" min="50" max="250" value="100"></label>
+<button id="reset">Reset gain</button>
+<label>Review
+<select id="decision"><option>Pending</option><option>Preview checked</option><option>Inspect full volume</option></select></label>
+</div>
+<footer><span id="progress" aria-live="polite"></span><button id="export">Save review CSV</button></footer>
+<small>Save your marks before closing or reloading this file. The CSV includes session IDs and should stay private. Use the arrow keys to move between sessions when a control is not focused.</small>
+<small>These three central planes use raw array order and voxel spacing. Display intensity is scaled separately for each scan. Anatomical orientation is unverified. Inspect full volumes in an MRI viewer for motion, orientation and other quality issues before training. These previews are for research quality checks only.</small>
+<script>
+const rows = /*VOLUMES*/;
+const byId = id => document.getElementById(id);
+const marks = rows.map(()=>'Pending');
+const jump = byId('jump'), slider = byId('where'), decision = byId('decision');
+let index = 0;
+slider.max = rows.length-1;
+rows.forEach((row,i)=>jump.add(new Option(row.id,i)));
+function paint(){
+  document.querySelectorAll('canvas').forEach((canvas,i)=>{
+    const plane=rows[index].planes[i], bytes=atob(plane.data), gain=Number(byId('gain').value)/100;
+    canvas.width=plane.width; canvas.height=plane.height;
+    canvas.style.width=Math.min(1,plane.aspect)*100+'%';
+    canvas.style.height=Math.min(1,1/plane.aspect)*100+'%';
+    const context=canvas.getContext('2d'), image=context.createImageData(plane.width,plane.height);
+    for(let k=0;k<bytes.length;k++){
+      image.data[4*k]=image.data[4*k+1]=image.data[4*k+2]=bytes.charCodeAt(k)*gain;
+      image.data[4*k+3]=255;
+    }
+    context.putImageData(image,0,0);
+  });
+}
+function progress(){
+  byId('progress').textContent=marks.filter(s=>s!=='Pending').length+' of '+rows.length+' marked · '+marks.filter(s=>s==='Inspect full volume').length+' flagged';
+}
+function show(i){
+  index=Math.max(0,Math.min(rows.length-1,Number(i)));
+  const r=rows[index];
+  byId('session').textContent=r.id;
+  byId('details').textContent=r.file+'   ·   '+r.count+' standard acquisitions'+([3,4].includes(r.count)?'':'   ·   Check acquisition count');
+  byId('count').textContent=(index+1)+' / '+rows.length;
+  jump.value=slider.value=index; decision.value=marks[index];
+  byId('prev').disabled=index===0; byId('next').disabled=index===rows.length-1;
+  paint(); progress();
+}
+byId('prev').onclick=()=>show(index-1); byId('next').onclick=()=>show(index+1);
+slider.oninput=()=>show(slider.value); jump.onchange=()=>show(jump.value);
+byId('gain').oninput=paint; byId('reset').onclick=()=>{byId('gain').value=100;paint()};
+decision.onchange=()=>{marks[index]=decision.value;progress()};
+document.onkeydown=e=>{
+  if(e.target.matches('input,select,button'))return;
+  if(e.key==='ArrowLeft')show(index-1);
+  if(e.key==='ArrowRight')show(index+1);
+};
+byId('export').onclick=()=>{
+  const csv=['mri_id,acquisition,review',...rows.map((r,i)=>[r.id,r.file,marks[i]].join(','))].join('\r\n');
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='scan_review.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+show(0);
+</script>
+</html>

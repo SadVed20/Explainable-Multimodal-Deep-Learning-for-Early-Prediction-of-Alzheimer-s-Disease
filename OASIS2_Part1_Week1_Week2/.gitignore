@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+data/input/*
+!data/input/PUT_DATA_HERE.txt
+data/extracted_cache/
+outputs/

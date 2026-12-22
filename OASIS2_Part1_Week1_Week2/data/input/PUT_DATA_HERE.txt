@@ -1,0 +1,5 @@
+Keep oasis_longitudinal.csv or the official longitudinal XLS/XLSX file here.
+Either put OAS2_RAW_PART1.tar.gz here or list its full path on one line
+in archive_path.txt. The archive can stay compressed in Downloads.
+Keep Part 2 and extracted MRI folders outside this folder.
+Run RUN_WEEK1_WEEK2.bat from the main project folder to create a new run.

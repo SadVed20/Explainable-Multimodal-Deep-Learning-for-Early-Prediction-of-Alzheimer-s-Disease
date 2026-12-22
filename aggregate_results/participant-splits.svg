@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1104 268" width="1104" height="268" role="img" aria-labelledby="heading details" font-family="Segoe UI, Arial, sans-serif">
+  <title id="heading">One participant, one split</title>
+  <desc id="details">OASIS-2 Part 1. Each dot represents one of 82 participants. All of a participant’s visits stay together in training, validation or test.</desc>
+  <rect width="1104" height="268" rx="18" fill="#10293c"/>
+  <text x="40" y="52" font-size="32" font-weight="700" fill="#ffffff">One participant, one split</text>
+  <text x="1064" y="50" text-anchor="end" font-size="20" fill="#c1d6e3">Each dot represents one participant</text>
+  <path d="M40 77H1064 M500 108V233 M786 108V233" fill="none" stroke="#436073" stroke-width="1.5"/>
+  <g transform="translate(40 120)" fill="#68e5c5">
+    <text font-size="23" font-weight="700">Training</text>
+    <g>
+      <circle cx="7" cy="25" r="7"/><circle cx="7" cy="47" r="7"/><circle cx="7" cy="69" r="7"/>
+      <circle cx="30" cy="25" r="7"/><circle cx="30" cy="47" r="7"/><circle cx="30" cy="69" r="7"/>
+      <circle cx="53" cy="25" r="7"/><circle cx="53" cy="47" r="7"/><circle cx="53" cy="69" r="7"/>
+      <circle cx="76" cy="25" r="7"/><circle cx="76" cy="47" r="7"/><circle cx="76" cy="69" r="7"/>
+      <circle cx="99" cy="25" r="7"/><circle cx="99" cy="47" r="7"/><circle cx="99" cy="69" r="7"/>
+      <circle cx="122" cy="25" r="7"/><circle cx="122" cy="47" r="7"/><circle cx="122" cy="69" r="7"/>
+      <circle cx="145" cy="25" r="7"/><circle cx="145" cy="47" r="7"/><circle cx="145" cy="69" r="7"/>
+      <circle cx="168" cy="25" r="7"/><circle cx="168" cy="47" r="7"/><circle cx="168" cy="69" r="7"/>
+      <circle cx="191" cy="25" r="7"/><circle cx="191" cy="47" r="7"/><circle cx="191" cy="69" r="7"/>
+      <circle cx="214" cy="25" r="7"/><circle cx="214" cy="47" r="7"/><circle cx="214" cy="69" r="7"/>
+      <circle cx="237" cy="25" r="7"/><circle cx="237" cy="47" r="7"/><circle cx="237" cy="69" r="7"/>
+      <circle cx="260" cy="25" r="7"/><circle cx="260" cy="47" r="7"/><circle cx="260" cy="69" r="7"/>
+      <circle cx="283" cy="25" r="7"/><circle cx="283" cy="47" r="7"/><circle cx="283" cy="69" r="7"/>
+      <circle cx="306" cy="25" r="7"/><circle cx="306" cy="47" r="7"/><circle cx="306" cy="69" r="7"/>
+      <circle cx="329" cy="25" r="7"/><circle cx="329" cy="47" r="7"/><circle cx="329" cy="69" r="7"/>
+      <circle cx="352" cy="25" r="7"/><circle cx="352" cy="47" r="7"/><circle cx="352" cy="69" r="7"/>
+      <circle cx="375" cy="25" r="7"/><circle cx="375" cy="47" r="7"/><circle cx="375" cy="69" r="7"/>
+      <circle cx="398" cy="25" r="7"/><circle cx="398" cy="47" r="7"/><circle cx="398" cy="69" r="7"/>
+      <circle cx="421" cy="25" r="7"/><circle cx="421" cy="47" r="7"/><circle cx="421" cy="69" r="7"/>
+    </g>
+    <text y="112" font-size="21" fill="#f4f9fc">57 people  ·  147 visits</text>
+  </g>
+  <g transform="translate(546 120)" fill="#9bcaff">
+    <text font-size="23" font-weight="700">Validation</text>
+    <g>
+      <circle cx="7" cy="25" r="7"/><circle cx="7" cy="47" r="7"/><circle cx="7" cy="69" r="7"/>
+      <circle cx="30" cy="25" r="7"/><circle cx="30" cy="47" r="7"/><circle cx="30" cy="69" r="7"/>
+      <circle cx="53" cy="25" r="7"/><circle cx="53" cy="47" r="7"/><circle cx="53" cy="69" r="7"/>
+      <circle cx="76" cy="25" r="7"/><circle cx="76" cy="47" r="7"/><circle cx="76" cy="69" r="7"/>
+    </g>
+    <text y="112" font-size="21" fill="#f4f9fc">12 people  ·  31 visits</text>
+  </g>
+  <g transform="translate(832 120)" fill="#ffcd87">
+    <text font-size="23" font-weight="700">Test</text>
+    <g>
+      <circle cx="7" cy="25" r="7"/><circle cx="7" cy="47" r="7"/><circle cx="7" cy="69" r="7"/>
+      <circle cx="30" cy="25" r="7"/><circle cx="30" cy="47" r="7"/><circle cx="30" cy="69" r="7"/>
+      <circle cx="53" cy="25" r="7"/><circle cx="53" cy="47" r="7"/><circle cx="53" cy="69" r="7"/>
+      <circle cx="76" cy="25" r="7"/><circle cx="76" cy="47" r="7"/><circle cx="76" cy="69" r="7"/>
+      <circle cx="99" cy="25" r="7"/>
+    </g>
+    <text y="112" font-size="21" fill="#f4f9fc">13 people  ·  31 visits</text>
+  </g>
+</svg>
