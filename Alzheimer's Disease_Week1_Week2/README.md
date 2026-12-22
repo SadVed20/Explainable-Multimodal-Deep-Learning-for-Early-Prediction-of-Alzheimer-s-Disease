@@ -5,7 +5,7 @@
 This directory contains the first two weeks of data preparation and verification. Run the commands below from this directory. The test suite uses synthetic data. To reproduce the research workflow, supply your own authorized OASIS-2 files.
 
 ## Quick start (Windows / VS Code)
-1. Open `OASIS2_Part1_Week1_Week2` inside your local copy of the repository. A short checkout path helps keep extracted filenames within Windows path limits.
+1. Open `Alzheimer's Disease_Week1_Week2` inside your local copy of the repository. A short checkout path helps keep extracted filenames within Windows path limits.
 2. Install Python 3.11 or 3.12 (64-bit recommended) from https://www.python.org/downloads/ and enable Add Python to PATH. Python 3.11 should be a current patched release; Python 3.12 is preferred.
 3. Put the longitudinal clinical table in `data/input/`. Either keep `OAS2_RAW_PART1.tar.gz` there too or put its full path on a single line in `data/input/archive_path.txt`. Use only one archive location. The launcher reads the compressed file directly. Keep other archives and extracted sessions outside the input folder.
 4. Double-click `RUN_WEEK1_WEEK2.bat`. The first run creates a virtual environment and installs dependencies (internet required). Then both weeks run automatically. Open `outputs/latest_run.txt` to find the newest report folder. Inspect `status.json` first.

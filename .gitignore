@@ -1,6 +1,6 @@
 # Local instructions and packaged copies
 /START_HERE.md
-/OASIS2_Part1_Week1_Week2/TEST_RESULTS.txt
+/Alzheimer's Disease_Week1_Week2/TEST_RESULTS.txt
 *.zip
 *.tar
 *.gz
@@ -29,7 +29,7 @@ archive_path.txt
 *.pkl
 *.log
 *.html
-!/OASIS2_Part1_Week1_Week2/src/scan_review.html
+!/Alzheimer's Disease_Week1_Week2/src/scan_review.html
 
 # Only the reviewed, aggregate tables and checks belong in Git.
 *.csv

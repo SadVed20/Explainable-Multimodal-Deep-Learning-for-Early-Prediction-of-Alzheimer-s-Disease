@@ -1,4 +1,4 @@
-Windows verification on 20 December 2026
+Windows verification on 22 December 2026
 
 Python 3.14.4, NumPy 2.4.4, pandas 2.3.3, scikit-learn 1.8.0,
 joblib 1.5.3, Matplotlib 3.10.9
@@ -8,8 +8,12 @@ Synthetic tests cover Part 1 archive selection, rejecting an additional
 archive, missing or truncated payloads, volume ordering, changed cache
 contents, paired records, split isolation and a changed test matrix.
 
-The real Part 1 run passed both stages. All 1,849 files matched the
-archive and the 209 exported rows matched independent calculations.
+The Part 1 run passed both stages. All 1,849 files matched the archive
+byte for byte. Independent calculations reproduced seven features and
+the label for each of the 209 paired visits. All 209 MRI paths resolved.
+All six aggregate CSV files and both JSON summaries matched the
+20 December run. The offline viewer contained 627 slice previews.
+
 The scripts were run directly with Python on Windows. The double-click
 batch wrapper and a fresh virtual environment were not tested.
 Visual review and clinical provenance checks remain open.
