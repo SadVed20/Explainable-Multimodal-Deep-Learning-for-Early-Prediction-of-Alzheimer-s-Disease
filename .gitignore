@@ -30,10 +30,13 @@ archive_path.txt
 *.log
 *.html
 !/Alzheimer's Disease_Week1_Week2/src/scan_review.html
+!/Alzheimer's Disease_Week1_Week2/src/hdr_img.html
+!/Alzheimer's Disease_Week1_Week2/vscode-mri/viewer.html
 
 # Only the reviewed, aggregate tables and checks belong in Git.
 *.csv
 *.json
+!/Alzheimer's Disease_Week1_Week2/vscode-mri/package.json
 !/aggregate_results/export_checks.json
 !/aggregate_results/week1/coverage_report.csv
 !/aggregate_results/week1/stage_distribution.csv

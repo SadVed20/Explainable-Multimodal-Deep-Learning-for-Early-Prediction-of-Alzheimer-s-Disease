@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
+.ruff_cache/
 *.pyc
 data/input/*
 !data/input/PUT_DATA_HERE.txt

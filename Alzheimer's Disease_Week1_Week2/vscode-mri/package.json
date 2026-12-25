@@ -1,0 +1,36 @@
+{
+  "name": "oasis-mri-pair-viewer",
+  "displayName": "OASIS MRI Pair Viewer",
+  "description": "Inspect paired .nifti.hdr and .nifti.img scans locally in a read-only slice viewer.",
+  "publisher": "local-oasis",
+  "version": "1.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.js",
+  "categories": [
+    "Visualization"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "oasis.mriPair",
+        "displayName": "MRI Pair Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.nifti.hdr"
+          },
+          {
+            "filenamePattern": "*.nifti.img"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  }
+}

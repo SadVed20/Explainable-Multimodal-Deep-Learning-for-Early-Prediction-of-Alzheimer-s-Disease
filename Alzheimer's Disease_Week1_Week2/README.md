@@ -1,6 +1,6 @@
 # OASIS-2 Part 1 reproduction guide
 
-[Project overview](../README.md) · [Example report](../OASIS2_Weeks_1_2_Report.pdf) · [Aggregate results](../aggregate_results/)
+[Project overview](../README.md) · [Latest PDF report](../OASIS2_Weeks_1_2_Report.pdf) · [Aggregate results](../aggregate_results/)
 
 This directory contains the first two weeks of data preparation and verification. Run the commands below from this directory. The test suite uses synthetic data. To reproduce the research workflow, supply your own authorized OASIS-2 files.
 
@@ -8,7 +8,14 @@ This directory contains the first two weeks of data preparation and verification
 1. Open `Alzheimer's Disease_Week1_Week2` inside your local copy of the repository. A short checkout path helps keep extracted filenames within Windows path limits.
 2. Install Python 3.11 or 3.12 (64-bit recommended) from https://www.python.org/downloads/ and enable Add Python to PATH. Python 3.11 should be a current patched release; Python 3.12 is preferred.
 3. Put the longitudinal clinical table in `data/input/`. Either keep `OAS2_RAW_PART1.tar.gz` there too or put its full path on a single line in `data/input/archive_path.txt`. Use only one archive location. The launcher reads the compressed file directly. Keep other archives and extracted sessions outside the input folder.
-4. Double-click `RUN_WEEK1_WEEK2.bat`. The first run creates a virtual environment and installs dependencies (internet required). Then both weeks run automatically. Open `outputs/latest_run.txt` to find the newest report folder. Inspect `status.json` first.
+4. Double-click **`RUN_WEEK1_WEEK2.bat`**. The launcher uses the project virtual environment or a compatible Python installation. If dependencies are missing, it sets up a virtual environment and installs them. This may need internet access.
+5. The latest verified [two-page PDF](../OASIS2_Weeks_1_2_Report.pdf) opens automatically on Windows. The run start time is at the top of both pages. `outputs/latest_run.txt` points to the private run folder.
+
+### Automatic report replacement
+
+Each run checks the clinical exports, compares the extracted files against the original archive, builds the private scan viewer and verifies both PDF pages. The previous PDF stays available during this process. On success the project replaces `OASIS2_Weeks_1_2_Report.pdf` in the repository root and removes the old generated PDF and Week 1 and 2 Markdown reports from earlier run folders. The project keeps the original data, prior inventories, audit files, matrices and scan viewers.
+
+If a PDF reader locks the file, close it and retry. When all verification steps have already passed, `python make_report.py --run "outputs\run_..."` can finish publishing the checked run. Substitute the actual run name printed in the terminal. A newer published run takes precedence.
 
 Required inputs (only these two files):
 
@@ -29,10 +36,6 @@ From the project folder in VS Code PowerShell:
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe run.py
-.\.venv\Scripts\python.exe review.py
-.\.venv\Scripts\python.exe verify_archive.py
-.\.venv\Scripts\python.exe make_report.py
-.\.venv\Scripts\python.exe scan_review.py
 ```
 
 For an external MRI archive, replace the `run.py` line with this command and keep the clinical table in `data/input`.
@@ -41,13 +44,45 @@ For an external MRI archive, replace the `run.py` line with this command and kee
 .\.venv\Scripts\python.exe run.py --archive "D:\Datasets\OASIS2\OAS2_RAW_PART1.tar.gz"
 ```
 
-`run.py` also accepts `--input`, `--output` and `--cache`. Keep the cache outside the input folder. Each run writes a new timestamped directory. To review a specific run, pass `--run` with its directory to each of the four follow-up scripts. For a custom cache, also pass the subdirectory containing `.complete` to `verify_archive.py` as a positional argument.
+`run.py` runs all verification and reporting steps. Pass `--no-open` to suppress automatic PDF opening. You can also set `--input`, `--output` and `--cache`. A custom output directory keeps its own latest PDF and run history. Keep the cache outside the input folder. To inspect a particular run independently, pass `--run` with its directory to the relevant script. For a custom cache, also pass the subdirectory containing `.complete` to `verify_archive.py` as a positional argument.
+
+## Open one MRI in VS Code
+
+Open a `.nifti.hdr` or `.nifti.img` file in Explorer. The **MRI Pair Viewer** loads the matching file from the same folder. Use the three sliders to browse slices or choose an axis to enlarge. Both tabs show the same scan and header information. The viewer reads the original files locally and only adjusts the display.
+
+If a previously opened tab shows a binary warning, right-click its tab, choose **Reopen Editor With…** and select **MRI Pair Viewer**. **Open Anyway** opens binary bytes as text.
+
+To install the project’s viewer on another desktop VS Code installation, run these commands from this directory.
+
+```powershell
+python vscode-mri/build.py
+code --install-extension .\outputs\oasis-mri-pair-viewer-1.0.1.vsix
+```
+
+The extension supports local, uncompressed, paired NIfTI-1 scans with one 3D scalar volume. It associates only the two compound filename extensions above. Use the browser report below for the whole dataset.
+
+## Browse all HDR and IMG pairs
+
+After extraction, run the following command from this directory using the Python environment with the project dependencies installed.
+
+```powershell
+python show_hdr_img.py
+```
+
+Open **`outputs/hdr_img/index.html`** in a browser. Search for a session ID or either filename and use **Previous** and **Next** to step through every acquisition. Keep the adjacent `previews/` folder and `hdr_img_pairs.csv` with the HTML file. All three contain private data.
+
+The script searches `data/extracted_cache/` recursively. Use `--root "D:\Scans"` to inspect a different extracted folder or a single session. Use `--output "D:\Private\ScanReport"` to keep a separate report. No clinical table is needed.
+
+- Each row matches files by folder and full stem, including names such as `mpr-1.nifti.hdr` and `mpr-1.nifti.img`. The script includes nonstandard filenames and compressed pairs. It skips unrelated formats such as `.ima.gz`. Paths in the CSV are relative to the scanned folder.
+- The `.hdr` describes how to read the `.img`. The reader checks the [NIfTI-1 format marker and header fields](https://github.com/NIFTI-Imaging/nifti_clib/blob/master/niftilib/nifti1.h). A final dimension of 1 in `256 × 256 × 128 × 1` represents one 3D volume. The CSV gives file sizes on disk and the expected byte count for the uncompressed voxel array.
+- The script checks the entire raw image for the declared byte count and finite, nonconstant values. It keeps duplicate arrays visible and records a reference in `duplicate_of`. Missing, ambiguous or invalid pairs get a `FAIL` row with an explanation. The script exits with code 1 after writing a report with failures.
+- Each preview shows three central slices with one brightness window per scan. Slice numbers start at 1. The browser uses the voxel spacing for display proportions. Array axes do not establish anatomical orientation. This report leaves the source files, session selection and clinical splits unchanged.
 
 ## Reading the completed run
 
 - `status.json` records the core pipeline results. `review.py` checks the clinical linkage, re-creates all numeric and categorical features from training statistics and compares the exported matrices. It writes `export_checks.json`, `week1/group_review.csv`, `week1/acquisition_count_review.csv` and `week1/excluded_raw_files.csv`. Group flags highlight differences between the supplied annotation and the pattern of visit-level CDR values. They do not change labels.
 - `verify_archive.py` reads the entire archive again and checks the gzip trailer, file contents and file list against the cache. `source_integrity.json` records counts and input hashes. This takes several minutes.
-- `make_report.py` uses these checks to produce `OASIS2_Weeks_1_2_Report.pdf` with aggregate results for this Part 1 dataset.
+- `make_report.py` uses these checks to update the aggregate PDF. It reopens the file and checks both pages before replacing the previous version.
 - `scan_review.py` generates `SCAN_REVIEW.html` locally. Open it in a browser and use **Save review CSV** before closing. The review marks are held in memory and the file contains private scan data. The three central slices show array axes and have no verified anatomical orientation. Inspect full volumes separately before training.
 
 ## What Week 01 does
@@ -104,8 +139,29 @@ The `X_*` and `y_*` rows align exactly with their corresponding split CSV. `mri_
 ## Completion and manual verification
 Only report completion after inspecting actual generated results. `AUTOMATED CHECKS PASSED` indicates software checks, not independent confirmation of clinical provenance or MRI quality. Check the source/permissions, investigate excluded rows and unmatched IDs, compare a sample with official session metadata, and visually review the selected scans before training. The program verifies complete voxel payload readability using a small NIfTI-1/Analyze reader; it does not certify orientation, registration, acquisition quality or motion artifacts. Review scans using a medical image viewer (e.g. MRIcroGL or 3D Slicer) with the paired header and image intact. If a raw file uses another format, the report flags it; do not rename unsupported images to force a match. A calendar date, distinct MCI/AD diagnosis, or reliable future-risk model cannot be guaranteed from OASIS-2 alone. No CNN, MLP, SHAP or Grad-CAM training is performed because these are later phases.
 
-## Tests
-Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` from the directory containing `run.py`. The tests use temporary synthetic volumes and clinical rows. They cover extraction, archive selection, linkage, missingness, follow-up, patient separation, preprocessing, changed cache contents, voxel ordering, corrupted image payloads and modified matrices. The [verification notes](../aggregate_results/TEST_RESULTS.txt) distinguish these tests from the local dataset run.
+## Development
+
+`run.py` coordinates the two weeks and publishes the PDF. To change how the pipeline handles a specific step, start with the corresponding module.
+
+| Responsibility | Source |
+| --- | --- |
+| Archive extraction and integrity checks | `src/archives.py`, `verify_archive.py` |
+| Clinical input, visit matching and coverage | `src/clinical.py`, `src/linkage.py` |
+| Participant splits, transforms and export checks | `src/partition.py`, `review.py` |
+| MRI pairing, voxel decoding and slice display | `src/mri.py`, `src/preview.py` |
+| Report content, publication and cleanup | `src/report_pages.py`, `src/run_files.py`, `make_report.py` |
+| VS Code editor | `vscode-mri/extension.js`, `vscode-mri/volume.js`, `vscode-mri/viewer.html` |
+
+Run the tests from the directory containing `run.py`. They use temporary data and leave the published report untouched. The extension tests use Node.js with its built-in test runner.
+
+```powershell
+python -m unittest discover -s tests -v
+node --test vscode-mri/volume.test.js
+```
+
+Ruff and Prettier are optional development tools. Their settings live in `ruff.toml` and `.prettierrc`. With both tools installed, run `ruff check .`, `ruff format --check .` and `prettier --check src/*.html vscode-mri/*.js vscode-mri/*.html`.
+
+If extraction stops unexpectedly, the pipeline keeps any existing cache directory without a completion marker untouched. Choose a new location with `--cache` or inspect the existing directory before retrying.
 
 ## References
 - Official OASIS-2: https://sites.wustl.edu/oasisbrains/home/oasis-2/

@@ -36,7 +36,7 @@ The five clinical inputs are age, years of education, socioeconomic status (SES)
 
 ## Try it without downloading scans
 
-The eight tests create small synthetic volumes and clinical records in temporary folders. One test deliberately changes an exported value to check that the reviewer detects it.
+The tests create small synthetic volumes and clinical records in temporary folders. One test deliberately changes an exported value to check that the reviewer detects it.
 
 Use Python 3.12 or the [tested Python 3.14 environment](aggregate_results/TEST_RESULTS.txt). In Windows PowerShell, run the following commands.
 
@@ -60,10 +60,12 @@ data/input/
 └── oasis_longitudinal.csv
 ```
 
-Run `RUN_WEEK1_WEEK2.bat` on Windows, or follow the [step-by-step guide](Alzheimer%27s%20Disease_Week1_Week2/README.md) for individual commands and external archive paths. The extraction cache used about 26 GB in the recorded run. Open `outputs/latest_run.txt` to find the run folder and start with `status.json`.
+Double-click [RUN_WEEK1_WEEK2.bat](Alzheimer%27s%20Disease_Week1_Week2/RUN_WEEK1_WEEK2.bat) on Windows. The project runs both weeks, verifies the exports and archive, and opens the [updated PDF](OASIS2_Weeks_1_2_Report.pdf). A successful run replaces the report and removes earlier generated PDF and Markdown reports. Private data and audit records stay in place. See the [step-by-step guide](Alzheimer%27s%20Disease_Week1_Week2/README.md) for details. The extraction cache used about 26 GB in the recorded run. Open `outputs/latest_run.txt` to locate the latest successful run.
 
 > [!IMPORTANT]
-> Keep source files, participant records, feature matrices and the generated scan viewer private. The viewer embeds MRI slices. This repository includes the empty viewer template, synthetic tests and aggregate results.
+> Keep source files, participant records, feature matrices, generated viewers and MRI previews private. This repository includes the empty viewer templates, synthetic tests and aggregate results.
+
+To inspect **all HDR/IMG pairs** after extraction, run `python show_hdr_img.py` from the project subdirectory. Open `outputs/hdr_img/index.html` to search by session or filename and compare each header with three slices of its image. The [viewer guide](Alzheimer%27s%20Disease_Week1_Week2/README.md#browse-all-hdr-and-img-pairs) covers the CSV, duplicates and file checks.
 
 ## From same-visit labels to early prediction
 

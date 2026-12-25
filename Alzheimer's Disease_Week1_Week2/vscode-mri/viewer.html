@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-__NONCE__'; style-src 'nonce-__NONCE__'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MRI Pair Viewer</title>
+    <style nonce="__NONCE__">
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 18px;
+        max-width: 1500px;
+        background: var(--vscode-editor-background, #101722);
+        color: var(--vscode-editor-foreground, #f0f5fa);
+        font: 14px/1.5 var(--vscode-font-family, system-ui);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      p,
+      figure,
+      dl {
+        margin: 0;
+      }
+      h1 {
+        font-size: 20px;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 15px;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+      }
+      small,
+      dt,
+      footer {
+        color: var(--vscode-descriptionForeground, #aabbc9);
+        font-size: 13px;
+      }
+      small {
+        letter-spacing: 0.06em;
+      }
+      .line,
+      nav,
+      label,
+      figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      button,
+      select {
+        background: var(--vscode-button-secondaryBackground, #223446);
+        color: var(--vscode-button-secondaryForeground, white);
+        padding: 6px 10px;
+        border-radius: 4px;
+        border: 1px solid transparent;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--vscode-focusBorder, #62d4c4);
+      }
+      input {
+        accent-color: var(--vscode-focusBorder, #62d4c4);
+        min-width: 0;
+        cursor: pointer;
+      }
+      nav {
+        margin: 14px 0;
+      }
+      #planes,
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #planes.single {
+        grid-template-columns: minmax(0, min(100%, 68vh));
+        justify-content: center;
+      }
+      figure,
+      article {
+        border: 1px solid var(--vscode-panel-border, #304454);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .frame {
+        position: relative;
+        aspect-ratio: 1;
+        background: black;
+      }
+      canvas {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      figcaption {
+        padding: 8px 10px 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      figure input {
+        display: block;
+        width: calc(100% - 20px);
+        margin: 6px 10px 12px;
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 16px 0;
+      }
+      article {
+        padding: 12px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 5px 12px;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        margin: 10px 0;
+      }
+      #status {
+        padding: 18px;
+      }
+      @media (max-width: 620px) {
+        body {
+          padding: 10px;
+        }
+        .cards,
+        #planes {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        figure {
+          width: 100%;
+          max-width: 440px;
+          justify-self: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status" role="status">Reading the HDR and IMG files…</p>
+    <main hidden>
+      <div class="line">
+        <div>
+          <small>PAIRED NIFTI-1 &nbsp; / &nbsp; READ ONLY</small>
+          <h1></h1>
+        </div>
+        <button id="reset">Reset view</button>
+      </div>
+      <nav>
+        <select id="mode" aria-label="Choose view">
+          <option value="all">All three axes</option>
+          <option value="0">Enlarge axis 1</option>
+          <option value="1">Enlarge axis 2</option>
+          <option value="2">Enlarge axis 3</option>
+        </select>
+        <label>
+          Brightness
+          <input type="range" id="gain" min="40" max="300" value="140" />
+        </label>
+      </nav>
+      <section id="planes" aria-label="Image slices"></section>
+      <footer>
+        Drag a slider or use its arrow keys to move through the volume. Slice numbers start at 1.
+      </footer>
+      <section class="cards">
+        <article>
+          <small>HDR &nbsp; / &nbsp; HEADER</small>
+          <h2 id="hdr"></h2>
+          <dl id="fields"></dl>
+        </article>
+        <article>
+          <small>IMG &nbsp; / &nbsp; IMAGE</small>
+          <h2 id="img"></h2>
+          <dl id="image"></dl>
+        </article>
+      </section>
+      <footer>
+        Raw array axes with voxel spacing preserved. Anatomical orientation is unverified. For research
+        use only.
+      </footer>
+    </main>
+    <script nonce="__NONCE__">
+      const api = acquireVsCodeApi();
+      const get = (id) => document.getElementById(id);
+      const node = (tag, text = '') => {
+        const item = document.createElement(tag);
+        item.textContent = text;
+        return item;
+      };
+      function details(id, rows) {
+        for (const [key, value] of Object.entries(rows))
+          get(id).append(node('dt', key), node('dd', value));
+      }
+
+      function display(data) {
+        const pixels = new Uint8Array(data.pixels);
+        const dims = data.dims.slice(0, 3);
+        const strides = [1, dims[0], dims[0] * dims[1]];
+        const extents = dims.map((n, i) => n * data.spacing[i]);
+        const largest = Math.max(...extents);
+        const centers = dims.map((n) => Math.floor(n / 2));
+        const state = api.getState() || { slices: centers.slice(), gain: 140, mode: 'all' };
+        const controls = [];
+        document.querySelector('h1').textContent = [
+          data.session,
+          data.hdr.slice(0, -10),
+          dims.join(' × '),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        get('hdr').textContent = data.hdr;
+        get('img').textContent = data.img;
+        details('fields', {
+          'File size': data.hdrBytes.toLocaleString() + ' bytes',
+          Dimensions: data.dims.join(' × '),
+          Spacing: data.spacing.map((n) => +n.toPrecision(6)).join(' × ') + ' ' + data.unit,
+          'Data type': data.dtype,
+          'Byte order': data.byteOrder,
+        });
+        details('image', {
+          'File size': data.imgBytes.toLocaleString() + ' bytes',
+          Voxels: pixels.length.toLocaleString(),
+          'Raw range': data.min + ' to ' + data.max,
+          Offset: data.offset + ' bytes',
+          Format: 'NIfTI-1 pair (ni1)',
+        });
+
+        // Each axis fixes one index. The first array dimension is fastest on disk.
+        [
+          [2, 1],
+          [2, 0],
+          [0, 1],
+        ].forEach(([x, y], axis) => {
+          const fig = node('figure'),
+            frame = node('div'),
+            cv = node('canvas'),
+            caption = node('figcaption');
+          const label = node('span'),
+            slider = node('input');
+          frame.className = 'frame';
+          cv.width = dims[x];
+          cv.height = dims[y];
+          cv.style.width = (100 * extents[x]) / largest + '%';
+          cv.style.height = (100 * extents[y]) / largest + '%';
+          slider.type = 'range';
+          slider.min = 1;
+          slider.max = dims[axis];
+          slider.setAttribute('aria-label', 'Axis ' + (axis + 1) + ' slice');
+          caption.append(node('b', 'Axis ' + (axis + 1)), label);
+          frame.append(cv);
+          fig.append(frame, caption, slider);
+          get('planes').append(fig);
+          const ctx = cv.getContext('2d'),
+            image = ctx.createImageData(cv.width, cv.height);
+          function draw() {
+            const slice = Number(slider.value) - 1;
+            const base = strides[axis] * slice;
+            let k = 0;
+            for (let row = cv.height - 1; row >= 0; row--) {
+              let index = base + row * strides[y];
+              for (let col = 0; col < cv.width; col++, index += strides[x]) {
+                const v = pixels[index];
+                image.data[k++] = v;
+                image.data[k++] = v;
+                image.data[k++] = v;
+                image.data[k++] = 255;
+              }
+            }
+            ctx.putImageData(image, 0, 0);
+            label.textContent = 'Slice ' + (slice + 1) + ' / ' + dims[axis];
+            state.slices[axis] = slice;
+          }
+          slider.oninput = () => {
+            draw();
+            api.setState(state);
+          };
+          controls.push({ fig, slider, draw });
+        });
+        function update() {
+          get('mode').value = state.mode;
+          get('gain').value = state.gain;
+          get('planes').classList.toggle('single', state.mode !== 'all');
+          controls.forEach(({ fig, slider, draw }, i) => {
+            fig.hidden = state.mode !== 'all' && state.mode !== String(i);
+            slider.value = state.slices[i] + 1;
+            fig.querySelector('canvas').style.filter = 'brightness(' + state.gain + '%)';
+            draw();
+          });
+          api.setState(state);
+        }
+        get('mode').onchange = (e) => {
+          state.mode = e.target.value;
+          update();
+        };
+        get('gain').oninput = (e) => {
+          state.gain = Number(e.target.value);
+          update();
+        };
+        get('reset').onclick = () => {
+          state.slices = centers.slice();
+          state.gain = 140;
+          state.mode = 'all';
+          update();
+        };
+        update();
+        get('status').hidden = true;
+        document.querySelector('main').hidden = false;
+      }
+      window.addEventListener('message', ({ data }) => {
+        if (data.error) get('status').textContent = data.error;
+        else display(data);
+      });
+      api.postMessage('ready');
+    </script>
+  </body>
+</html>

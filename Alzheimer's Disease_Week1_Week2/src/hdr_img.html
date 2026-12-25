@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+  />
+  <title>OASIS-2 | HDR &amp; IMG viewer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #eef4f9;
+      --muted: #a2b3c4;
+      --line: #304151;
+      --teal: #76e1cd;
+      --panel: #142330;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1560px;
+      padding: 22px 3vw;
+      background: #0c151f;
+      color: var(--ink);
+      font:
+        15px/1.5 'Segoe UI',
+        sans-serif;
+    }
+    header,
+    .line,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    figure,
+    dl {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(20px, 2vw, 28px);
+      letter-spacing: -0.025em;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    h3 {
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+    small,
+    dt,
+    footer,
+    figcaption,
+    #position,
+    #summary,
+    #matches {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      color: var(--teal);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    #summary {
+      display: flex;
+      gap: 8px 22px;
+      flex-wrap: wrap;
+      padding: 14px 0;
+    }
+    #summary b {
+      color: var(--ink);
+      margin-right: 5px;
+      font-size: 16px;
+    }
+    button,
+    input,
+    select,
+    a {
+      color: inherit;
+      font: inherit;
+      background: #1a2c3c;
+      border: 1px solid #3a5063;
+      padding: 7px 12px;
+      border-radius: 7px;
+    }
+    button,
+    select,
+    a,
+    summary {
+      cursor: pointer;
+    }
+    a {
+      background: var(--teal);
+      font-weight: 650;
+      color: #0b2728;
+      text-decoration: none;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--teal);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 1px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(250px, 23%) minmax(0, 1fr);
+      gap: 22px;
+    }
+    aside,
+    article,
+    details {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      min-width: 0;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      height: clamp(520px, 76vh, 850px);
+      overflow: hidden;
+    }
+    .filters {
+      display: grid;
+      gap: 9px;
+      padding: 13px;
+      border-bottom: 1px solid var(--line);
+    }
+    input,
+    select {
+      min-width: 0;
+      width: 100%;
+    }
+    input::placeholder {
+      color: var(--muted);
+    }
+    #list {
+      position: relative;
+      overflow-y: auto;
+      scrollbar-color: #466073 transparent;
+    }
+    #list button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      overflow-wrap: anywhere;
+    }
+    #list button:hover {
+      background: #1b3244;
+    }
+    #list button[aria-current='true'] {
+      box-shadow: inset 3px 0 var(--teal);
+      background: #1b3b44;
+      color: var(--teal);
+    }
+    #list small {
+      display: block;
+    }
+    #list em,
+    #notice {
+      color: #ffce88;
+      font-style: normal;
+    }
+    #notice {
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    nav {
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    #position {
+      margin-right: 5px;
+    }
+    #planes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 8px;
+    }
+    figure {
+      background: #030607;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    figure div {
+      position: relative;
+      aspect-ratio: 1;
+    }
+    figure img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    figcaption {
+      padding: 8px 11px;
+      background: #182837;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    #brightness {
+      width: 115px;
+      accent-color: var(--teal);
+      padding: 0;
+      vertical-align: middle;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+    article,
+    details {
+      padding: 13px 16px;
+    }
+    article h3 {
+      margin: 3px 0 9px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 18px;
+      align-items: baseline;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    details {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    details p {
+      overflow-wrap: anywhere;
+      margin-top: 8px;
+    }
+    details b {
+      display: block;
+      color: var(--ink);
+    }
+    footer {
+      margin: 20px 0 0;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        height: 250px;
+      }
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filters span {
+        grid-column: 1/-1;
+      }
+      #list button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 620px) {
+      body {
+        padding: 14px;
+      }
+      .cards,
+      #planes,
+      .filters {
+        grid-template-columns: 1fr;
+      }
+      figure {
+        width: 100%;
+        max-width: 380px;
+        margin: auto;
+      }
+      aside {
+        height: 255px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <div class="eyebrow">OASIS-2 &nbsp; / &nbsp; Local MRI files</div>
+      <h1>HDR &amp; IMG viewer</h1>
+    </div>
+    <a href="hdr_img_pairs.csv" download>Download all rows ↓</a>
+  </header>
+  <div id="summary"></div>
+  <main>
+    <aside aria-label="File list">
+      <div class="filters">
+        <input
+          id="search"
+          type="search"
+          aria-label="Search files"
+          placeholder="Search session or filename"
+        />
+        <select id="filter" aria-label="Filter files">
+          <option value="all">All entries</option>
+          <option value="standard">Standard MPR names</option>
+          <option value="other">Other names</option>
+          <option value="duplicate">Duplicate voxels</option>
+          <option value="errors">Errors</option>
+        </select>
+        <span id="matches" aria-live="polite"></span>
+      </div>
+      <div id="list"></div>
+    </aside>
+    <section id="detail" aria-label="Selected MRI">
+      <div class="line">
+        <div>
+          <div id="status" class="eyebrow"></div>
+          <h2 id="session"></h2>
+        </div>
+        <nav aria-label="Browse entries">
+          <span id="position"></span>
+          <button id="prev">← Previous</button>
+          <button id="next">Next →</button>
+        </nav>
+      </div>
+      <p id="notice"></p>
+      <div id="preview">
+        <div id="planes"></div>
+        <div class="line">
+          <small>Central slices in array order · Spacing preserved</small>
+          <label>
+            <small>Brightness</small>
+            <input type="range" id="brightness" min="50" max="250" value="100" />
+          </label>
+        </div>
+      </div>
+      <div class="cards">
+        <article>
+          <div class="eyebrow">.hdr &nbsp; / &nbsp; Header</div>
+          <h3 id="hdr"></h3>
+          <dl id="headerInfo"></dl>
+        </article>
+        <article>
+          <div class="eyebrow">.img &nbsp; / &nbsp; Voxel data</div>
+          <h3 id="img"></h3>
+          <dl id="imageInfo"></dl>
+        </article>
+      </div>
+      <details>
+        <summary>File locations and voxel checksum</summary>
+        <p>
+          <b>Dataset folder</b>
+          <span id="root"></span>
+        </p>
+        <p>
+          <b>Header path</b>
+          <span id="hdrPath"></span>
+        </p>
+        <p>
+          <b>Image path</b>
+          <span id="imgPath"></span>
+        </p>
+        <p>
+          <b>SHA-256 of little-endian voxel bytes</b>
+          <span id="hash"></span>
+        </p>
+      </details>
+    </section>
+    <p id="empty" hidden>No matching entries. Clear the search or change the filter.</p>
+  </main>
+  <footer>
+    Private research data. Keep the viewer, CSV and previews together on this computer. Slice labels
+    refer to array axes. Anatomical orientation is unverified.
+  </footer>
+  <script id="viewer-data" type="application/json">
+    <!--VIEWER_DATA-->
+  </script>
+  <script>
+    const { root, rows } = JSON.parse(document.getElementById('viewer-data').textContent);
+    const el = (id) => document.getElementById(id);
+    const node = (tag, text) => {
+      const item = document.createElement(tag);
+      item.textContent = text;
+      return item;
+    };
+    const number = (n) => n.toLocaleString('en-US');
+    const dimensions = (value) => value.replaceAll('x', ' × ');
+    const filters = {
+      all: () => true,
+      standard: (r) => r.standard_mpr,
+      other: (r) => !r.standard_mpr,
+      duplicate: (r) => !!r.duplicate_of,
+      errors: (r) => r.status !== 'PASS',
+    };
+    const count = (key) => rows.filter(filters[key]).length;
+    const sessions = new Set(rows.map((r) => r.mri_id).filter(Boolean)).size;
+    for (const [value, label] of [
+      [rows.length - count('errors'), 'valid pairs'],
+      [sessions, 'sessions'],
+      [count('standard'), 'standard names'],
+      [count('other'), 'other names'],
+      [count('duplicate'), 'duplicates'],
+      [count('errors'), 'errors'],
+    ]) {
+      const s = node('span', label);
+      s.prepend(node('b', number(value)));
+      el('summary').append(s);
+    }
+    el('root').textContent = root;
+    function fields(id, data) {
+      const list = el(id);
+      list.replaceChildren();
+      for (const [label, value] of Object.entries(data)) {
+        list.append(node('dt', label), node('dd', value === '' ? '—' : value));
+      }
+    }
+    let visible = [],
+      index = 0;
+    function show(i) {
+      index = i;
+      const r = visible[i];
+      el('list').querySelector('[aria-current]')?.removeAttribute('aria-current');
+      const selected = el('list').children[i];
+      selected.setAttribute('aria-current', 'true');
+      const list = el('list'),
+        bottom = selected.offsetTop + selected.offsetHeight;
+      if (selected.offsetTop < list.scrollTop) list.scrollTop = selected.offsetTop;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+      el('session').textContent = r.mri_id || r.hdr_file || r.img_file;
+      el('status').textContent = r.status === 'PASS' ? 'File checks passed' : 'File check failed';
+      el('position').textContent = i + 1 + ' / ' + visible.length;
+      el('prev').disabled = i === 0;
+      el('next').disabled = i === visible.length - 1;
+      el('notice').textContent =
+        r.error || (r.duplicate_of ? 'Same voxel data as ' + r.duplicate_of : '');
+      el('notice').hidden = !el('notice').textContent;
+      el('hdr').textContent = r.hdr_file || 'Missing header';
+      el('img').textContent = r.img_file || 'Missing image';
+      el('hdrPath').textContent = r.hdr_path || '—';
+      el('imgPath').textContent = r.img_path || '—';
+      el('hash').textContent = r.voxel_sha256 || '—';
+      fields('headerInfo', {
+        Format: r.format + (r.magic ? ' (' + r.magic + ')' : ''),
+        'File size': r.hdr_bytes === '' ? '' : number(r.hdr_bytes) + ' bytes',
+        Dimensions: dimensions(r.header_dimensions),
+        Spacing: r.spacing ? dimensions(r.spacing) + ' ' + r.spatial_unit : '',
+        'Data type': r.datatype ? r.datatype + ' · ' + r.bits_per_voxel + ' bits' : '',
+        'Byte order': r.byte_order ? r.byte_order + '-endian' : '',
+      });
+      fields('imageInfo', {
+        'File size': r.img_bytes === '' ? '' : number(r.img_bytes) + ' bytes',
+        'Expected voxels': number(r.voxel_count),
+        'Volume shape': dimensions(r.shape),
+        'Payload size': r.expected_voxel_bytes ? number(r.expected_voxel_bytes) + ' bytes' : '',
+        Offset: r.vox_offset === '' ? '' : r.vox_offset + ' bytes',
+        'Raw range':
+          r.voxel_min_raw === '' ? '' : number(r.voxel_min_raw) + ' to ' + number(r.voxel_max_raw),
+      });
+      el('preview').hidden = !r.planes;
+      el('planes').replaceChildren();
+      (r.planes || []).forEach((p, axis) => {
+        const fig = node('figure', ''),
+          box = node('div', ''),
+          img = new Image(),
+          caption = node('figcaption', '');
+        img.src = p.src;
+        img.alt = 'Central slice along axis ' + (axis + 1);
+        img.style.width = 100 * p.width + '%';
+        img.style.height = 100 * p.height + '%';
+        caption.append(
+          node('span', 'Axis ' + (axis + 1)),
+          node('span', 'Slice ' + p.index + ' / ' + p.total),
+        );
+        box.append(img);
+        fig.append(box, caption);
+        el('planes').append(fig);
+      });
+    }
+    function refresh() {
+      const q = el('search').value.trim().toLowerCase();
+      visible = rows.filter(
+        (r) =>
+          filters[el('filter').value](r) &&
+          [r.mri_id, r.hdr_path, r.img_path].some((v) => v.toLowerCase().includes(q)),
+      );
+      el('matches').textContent = visible.length + ' of ' + rows.length + ' entries';
+      el('detail').hidden = !visible.length;
+      el('empty').hidden = !!visible.length;
+      el('list').replaceChildren(
+        ...visible.map((r, i) => {
+          const btn = node('button', r.mri_id || 'No session ID');
+          btn.append(node('small', r.hdr_file || r.img_file));
+          if (r.error || r.duplicate_of) btn.append(node('em', r.error ? 'Error' : 'Duplicate voxels'));
+          btn.onclick = () => show(i);
+          return btn;
+        }),
+      );
+      if (visible.length) show(0);
+    }
+    el('prev').onclick = () => show(index - 1);
+    el('next').onclick = () => show(index + 1);
+    el('filter').onchange = refresh;
+    el('search').oninput = refresh;
+    el('brightness').oninput = (e) =>
+      (el('planes').style.filter = 'brightness(' + e.target.value + '%)');
+    refresh();
+  </script>
+</html>
