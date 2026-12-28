@@ -1,10 +1,69 @@
-# OASIS-2 Part 1 reproduction guide
+# OASIS-2 data preparation guide
 
-[Project overview](../README.md) · [Latest PDF report](../OASIS2_Weeks_1_2_Report.pdf) · [Aggregate results](../aggregate_results/)
+[Project overview](../README.md) · [Combined PDF report](../OASIS2_Weeks_1_2_3_Report.pdf) · [Aggregate results](../aggregate_results/)
 
-This directory contains the first two weeks of data preparation and verification. Run the commands below from this directory. The test suite uses synthetic data. To reproduce the research workflow, supply your own authorized OASIS-2 files.
+Run the commands below from this directory. The test suite uses synthetic data. To reproduce the research workflow, supply your own authorized OASIS-2 files.
 
-## Quick start (Windows / VS Code)
+## Complete project (Weeks 1–3)
+
+Run `..\RUN_PROJECT.bat` from here, or double-click [RUN_PROJECT.bat](../RUN_PROJECT.bat) in the
+parent folder. For a new installation, follow steps 1–3 of the Windows setup below first.
+The combined workflow uses Part 1 throughout and follows the exact scan selected for each
+Week 2 clinical row. The separate Part 2 option below is independent of this workflow.
+
+The runner verifies the saved clinical data, checks each MRI and writes
+`outputs/final/multimodal_manifest.csv` and `outputs/final/verification.json`.
+The CSV keeps the existing patient and MRI IDs, split, label, transformed clinical columns,
+paths and voxel hashes. Use `processed_path` to load the normalized scan. The combined report
+opens on Windows unless you pass `--no-open`. Exit code 2 means the report includes exclusions,
+and 1 means processing stopped. Use `--rebuild` to create a new clinical run after input changes.
+
+## Week 03 MRI preprocessing
+
+The runner reads `outputs/latest_run.txt`. To process the scans that Week 02 selected, run a
+smoke test first, then run the full set.
+
+```powershell
+.\RUN_WEEK3.bat --source week2 --smoke
+.\RUN_WEEK3.bat --source week2
+```
+
+For Part 2, put `OAS2_RAW_PART2.tar.gz` or its extracted `OAS2_RAW_PART2` folder in `data/`
+or Downloads and run `.\RUN_WEEK3.bat`. Use `--part2 "D:\OAS2_RAW_PART2"` for another location.
+The runner reuses extracted files and stops if it cannot find Part 2.
+
+Part 2 visits inherit labels and split assignments from `clinical_all_visits_with_split.csv`
+and `patient_split.csv`. If Week 02 has no image path for a visit, the runner selects the
+first matching MPRAGE filename in the session's `RAW` folder.
+
+Open `outputs/week3/reports/WEEK3_REPORT.md` for counts, exclusions and slice previews.
+Smoke tests use `outputs/week3/smoke/` and include one visit per available split.
+An exit code of `2` means some scans were excluded. Check `manifests/preprocessing_errors.csv`.
+An exit code of `1` means the run stopped. See `logs/week3.log`.
+
+| Option | Effect |
+| --- | --- |
+| `--shape X Y Z` | Set the RAS+ output dimensions. The default is 96 × 96 × 96. |
+| `--spacing-mm 2.5` | Fix the isotropic spacing and center crop or pad. By default the entire field of view fits. |
+| `--no-preview` | Skip the training augmentation figure. |
+| `--seed 42` | Set the random seed for the preview. |
+
+`augment_training` in `src/week3_augmentation.py` takes a normalized volume and its training
+manifest row. It returns a new array and the session metadata. Vary `epoch` or `draw` for
+another sample. Validation and test records raise `ValueError`.
+
+Run `python -m unittest discover -s tests -p test_week3.py -v` to test Week 03.
+
+### View the processed scans with Python
+
+Double-click `VIEW_WEEK3.bat` or run `.\.venv\Scripts\python.exe view_week3.py`.
+Use the dropdown or **Previous** and **Next** to switch files. Scroll over a view or drag
+its slider to change slices. **Center slices** resets all three views.
+
+To open one scan, run `.\VIEW_WEEK3.bat OAS2_0001_MR1.nii.gz`. Add `--preview` to save
+the central slices as a PNG under `outputs/week3/visualizations/` without opening a window.
+
+## Weeks 01 and 02 quick start (Windows / VS Code)
 1. Open `Alzheimer's Disease_Week1_Week2` inside your local copy of the repository. A short checkout path helps keep extracted filenames within Windows path limits.
 2. Install Python 3.11 or 3.12 (64-bit recommended) from https://www.python.org/downloads/ and enable Add Python to PATH. Python 3.11 should be a current patched release; Python 3.12 is preferred.
 3. Put the longitudinal clinical table in `data/input/`. Either keep `OAS2_RAW_PART1.tar.gz` there too or put its full path on a single line in `data/input/archive_path.txt`. Use only one archive location. The launcher reads the compressed file directly. Keep other archives and extracted sessions outside the input folder.
@@ -48,18 +107,24 @@ For an external MRI archive, replace the `run.py` line with this command and kee
 
 ## Open one MRI in VS Code
 
-Open a `.nifti.hdr` or `.nifti.img` file in Explorer. The **MRI Pair Viewer** loads the matching file from the same folder. Use the three sliders to browse slices or choose an axis to enlarge. Both tabs show the same scan and header information. The viewer reads the original files locally and only adjusts the display.
+Press **Ctrl+Shift+P** and run **OASIS: Open Week 03 MRI**. Search by patient or session ID,
+or open a `.nii.gz` file directly under `outputs/week3/processed_mri/`. Scroll over a view to
+move through slices. Use the dropdown to enlarge one plane and **Open Week 03 scan…** to switch files.
 
-If a previously opened tab shows a binary warning, right-click its tab, choose **Reopen Editor With…** and select **MRI Pair Viewer**. **Open Anyway** opens binary bytes as text.
+The **MRI Slice Viewer** also loads the original `.nifti.hdr` and `.nifti.img` pairs.
+If a tab shows a binary warning, right-click its tab, choose **Reopen Editor With…** and select
+**MRI Slice Viewer**. If the command is missing after an update, run **Developer: Reload Window**.
 
 To install the project’s viewer on another desktop VS Code installation, run these commands from this directory.
 
 ```powershell
 python vscode-mri/build.py
-code --install-extension .\outputs\oasis-mri-pair-viewer-1.0.1.vsix
+code --install-extension .\outputs\oasis-mri-pair-viewer-1.1.0.vsix
 ```
 
-The extension supports local, uncompressed, paired NIfTI-1 scans with one 3D scalar volume. It associates only the two compound filename extensions above. Use the browser report below for the whole dataset.
+The viewer reads a single 3D NIfTI-1 volume locally. It labels anatomical planes for the
+axis-aligned RAS+ outputs and uses numbered axes for other orientations. Brightness changes
+affect only the display.
 
 ## Browse all HDR and IMG pairs
 

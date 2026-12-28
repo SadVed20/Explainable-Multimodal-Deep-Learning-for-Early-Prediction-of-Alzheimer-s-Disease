@@ -7,7 +7,7 @@
       content="default-src 'none'; script-src 'nonce-__NONCE__'; style-src 'nonce-__NONCE__'"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>MRI Pair Viewer</title>
+    <title>MRI Slice Viewer</title>
     <style nonce="__NONCE__">
       * {
         box-sizing: border-box;
@@ -101,6 +101,18 @@
         aspect-ratio: 1;
         background: black;
       }
+      .marker {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 4px 8px;
+        font: 12px var(--vscode-editor-font-family, monospace);
+        color: #89e6dc;
+        text-shadow: 0 1px 3px black;
+      }
+      .marker.right {
+        right: 0;
+      }
       canvas {
         position: absolute;
         top: 50%;
@@ -156,18 +168,21 @@
     </style>
   </head>
   <body>
-    <p id="status" role="status">Reading the HDR and IMG files…</p>
+    <p id="status" role="status">Reading MRI volume…</p>
     <main hidden>
       <div class="line">
         <div>
-          <small>PAIRED NIFTI-1 &nbsp; / &nbsp; READ ONLY</small>
+          <small id="format">PAIRED NIFTI-1 &nbsp; / &nbsp; READ ONLY</small>
           <h1></h1>
         </div>
-        <button id="reset">Reset view</button>
+        <div class="line">
+          <button id="choose">Open Week 03 scan…</button>
+          <button id="reset">Reset view</button>
+        </div>
       </div>
       <nav>
         <select id="mode" aria-label="Choose view">
-          <option value="all">All three axes</option>
+          <option value="all">All three views</option>
           <option value="0">Enlarge axis 1</option>
           <option value="1">Enlarge axis 2</option>
           <option value="2">Enlarge axis 3</option>
@@ -179,21 +194,21 @@
       </nav>
       <section id="planes" aria-label="Image slices"></section>
       <footer>
-        Drag a slider or use its arrow keys to move through the volume. Slice numbers start at 1.
+        Scroll over an image or move its slider to change slices. Select a view above to enlarge it.
       </footer>
       <section class="cards">
         <article>
-          <small>HDR &nbsp; / &nbsp; HEADER</small>
+          <small id="headerLabel">HDR &nbsp; / &nbsp; HEADER</small>
           <h2 id="hdr"></h2>
           <dl id="fields"></dl>
         </article>
         <article>
-          <small>IMG &nbsp; / &nbsp; IMAGE</small>
+          <small id="imageLabel">IMG &nbsp; / &nbsp; IMAGE</small>
           <h2 id="img"></h2>
           <dl id="image"></dl>
         </article>
       </section>
-      <footer>
+      <footer id="orientation">
         Raw array axes with voxel spacing preserved. Anatomical orientation is unverified. For research
         use only.
       </footer>
@@ -218,38 +233,43 @@
         const extents = dims.map((n, i) => n * data.spacing[i]);
         const largest = Math.max(...extents);
         const centers = dims.map((n) => Math.floor(n / 2));
-        const state = api.getState() || { slices: centers.slice(), gain: 140, mode: 'all' };
+        const initialGain = data.file ? 110 : 140;
+        const state = api.getState() || { slices: centers.slice(), gain: initialGain, mode: 'all' };
         const controls = [];
-        document.querySelector('h1').textContent = [
-          data.session,
-          data.hdr.slice(0, -10),
-          dims.join(' × '),
-        ]
-          .filter(Boolean)
-          .join(' · ');
-        get('hdr').textContent = data.hdr;
-        get('img').textContent = data.img;
+        const names = data.ras ? ['Sagittal', 'Coronal', 'Axial'] : ['Axis 1', 'Axis 2', 'Axis 3'];
+        const title = data.file || [data.session, data.hdr.slice(0, -10)].filter(Boolean).join(' · ');
+        document.querySelector('h1').textContent = title + ' · ' + dims.join(' × ');
+        if (data.file) {
+          get('format').textContent = 'WEEK 03  /  NIFTI-1  /  READ ONLY';
+          get('headerLabel').textContent = 'FILE';
+          get('imageLabel').textContent = 'VOLUME';
+        }
+        if (data.ras) {
+          get('orientation').textContent =
+            'RAS+ orientation. Left and right follow the patient’s perspective. For research use only.';
+        }
+        get('hdr').textContent = data.file || data.hdr;
+        get('img').textContent = data.file ? 'Voxel data' : data.img;
         details('fields', {
-          'File size': data.hdrBytes.toLocaleString() + ' bytes',
+          'File size': (data.fileBytes || data.hdrBytes).toLocaleString() + ' bytes',
           Dimensions: data.dims.join(' × '),
           Spacing: data.spacing.map((n) => +n.toPrecision(6)).join(' × ') + ' ' + data.unit,
           'Data type': data.dtype,
           'Byte order': data.byteOrder,
         });
         details('image', {
-          'File size': data.imgBytes.toLocaleString() + ' bytes',
+          ...(data.file
+            ? { Orientation: data.ras ? 'RAS+' : 'Array axes only' }
+            : { 'File size': data.imgBytes.toLocaleString() + ' bytes' }),
           Voxels: pixels.length.toLocaleString(),
-          'Raw range': data.min + ' to ' + data.max,
+          Range: +data.min.toPrecision(5) + ' to ' + +data.max.toPrecision(5),
           Offset: data.offset + ' bytes',
-          Format: 'NIfTI-1 pair (ni1)',
+          Format: data.file ? 'NIfTI-1 (n+1)' : 'NIfTI-1 pair (ni1)',
         });
 
         // Each axis fixes one index. The first array dimension is fastest on disk.
-        [
-          [2, 1],
-          [2, 0],
-          [0, 1],
-        ].forEach(([x, y], axis) => {
+        const planes = data.ras ? [[1, 2], [0, 2], [0, 1]] : [[2, 1], [2, 0], [0, 1]];
+        planes.forEach(([x, y], axis) => {
           const fig = node('figure'),
             frame = node('div'),
             cv = node('canvas'),
@@ -264,9 +284,17 @@
           slider.type = 'range';
           slider.min = 1;
           slider.max = dims[axis];
-          slider.setAttribute('aria-label', 'Axis ' + (axis + 1) + ' slice');
-          caption.append(node('b', 'Axis ' + (axis + 1)), label);
+          slider.setAttribute('aria-label', names[axis] + ' slice');
+          get('mode').options[axis + 1].textContent = 'Enlarge ' + names[axis].toLowerCase();
+          caption.append(node('b', names[axis]), label);
           frame.append(cv);
+          if (data.ras) {
+            const left = node('span', axis === 0 ? 'P' : 'L');
+            const right = node('span', axis === 0 ? 'A' : 'R');
+            left.className = 'marker';
+            right.className = 'marker right';
+            frame.append(left, right);
+          }
           fig.append(frame, caption, slider);
           get('planes').append(fig);
           const ctx = cv.getContext('2d'),
@@ -293,6 +321,12 @@
             draw();
             api.setState(state);
           };
+          frame.addEventListener('wheel', (event) => {
+            if (event.ctrlKey || !event.deltaY) return;
+            event.preventDefault();
+            slider.value = Number(slider.value) + Math.sign(event.deltaY);
+            slider.oninput();
+          }, { passive: false });
           controls.push({ fig, slider, draw });
         });
         function update() {
@@ -315,9 +349,10 @@
           state.gain = Number(e.target.value);
           update();
         };
+        get('choose').onclick = () => api.postMessage('choose');
         get('reset').onclick = () => {
           state.slices = centers.slice();
-          state.gain = 140;
+          state.gain = initialGain;
           state.mode = 'all';
           update();
         };

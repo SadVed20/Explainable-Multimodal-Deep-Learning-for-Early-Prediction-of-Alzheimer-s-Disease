@@ -19,12 +19,14 @@ W, H = 595, 842
 
 
 class Page:
-    def __init__(self, number, date, title, subtitle):
+    def __init__(self, number, date, title, subtitle, *, section=None):
         self.fig = Figure(figsize=(W / 72, H / 72), facecolor="white")
         self.ax = self.fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(H, 0))
         self.ax.set_axis_off()
         self.box(0, 0, W, 7, TEAL)
-        self.text(40, 33, f"OASIS-2    /    PART 1      +      WEEK 0{number}", 9, TEAL, True)
+        self.text(
+            40, 33, section or f"OASIS-2    /    PART 1      +      WEEK 0{number}", 9, TEAL, True
+        )
         self.text(555, 33, date, 9, SUB, right=True)
         self.text(40, 65, title, 24, INK, True)
         self.text(40, 101, subtitle, 10, SUB)

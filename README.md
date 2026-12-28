@@ -1,25 +1,40 @@
 # Explainable Multimodal Deep Learning for Early Prediction of Alzheimer’s Disease
 
-**OASIS-2 Part 1 · MRI and clinical data preparation · Weeks 1–2**
+**Phase 1 · OASIS-2 Part 1 · Weeks 1–3**
 
-A participant returns for a scan two years after their first visit. If the first scan goes into training and the second into testing, a model could recognize the person. How much would that tell us about someone it has never seen?
+Each row in the final dataset links one clinical visit to one normalized 3D MRI. The same patient can have several visits, all in the same split.
 
-This project keeps each person’s visits together. It matches structural MRI scans to clinical assessments, prepares the clinical features, and checks the split before any model sees the data.
+[Read the combined report](OASIS2_Weeks_1_2_3_Report.pdf) · [Run all three weeks](RUN_PROJECT.bat) · [Project guide](Alzheimer%27s%20Disease_Week1_Week2/README.md)
+
+## Run the project
+
+Double-click **RUN_PROJECT.bat** at the repository root. From PowerShell, use `.\RUN_PROJECT.bat --no-open` to keep the PDF closed. A fresh checkout needs Python 3.11 or later, the authorized Part 1 archive and the matching clinical table. See [input setup](#run-with-oasis-2).
+
+| Stage | What it does | Output used by the next stage |
+| --- | --- | --- |
+| Week 1 | Checks raw acquisitions and matches both patient and session IDs | One selected scan per paired visit |
+| Week 2 | Splits by patient and fits clinical preprocessing on training visits | Feature matrices, same-visit CDR labels and patient assignments |
+| Week 3 | Reorients and normalizes the selected scans and checks for overlap | 96 × 96 × 96 RAS+ images with training-only augmentation available on demand |
+
+The [combined runner](Alzheimer%27s%20Disease_Week1_Week2/run_project.py) rechecks the published clinical run and reuses verified images. The final CSV points to the image files, so the project needs only one copy of each normalized MRI. To replace a clinical run after changing inputs, use `.\RUN_PROJECT.bat --rebuild`.
+
+Under `Alzheimer's Disease_Week1_Week2/outputs/final/`, open `multimodal_manifest.csv` for the linked visits and `verification.json` for the checks. The `week2_row` column is the zero-based index in that split's feature and label arrays. Use only the feature columns listed in `clinical.features` as clinical predictors. Keep the CSV, JSON, scans and previews private.
 
 ![Training includes 57 participants and 147 visits, validation includes 12 and 31, and testing includes 13 and 31. No participant crosses splits.](aggregate_results/participant-splits.svg)
 
-[Read the two-page report](OASIS2_Weeks_1_2_Report.pdf) · [Explore the aggregate results](aggregate_results/) · [Reproduce the run](Alzheimer%27s%20Disease_Week1_Week2/README.md)
+Use [VIEW_WEEK3.bat](Alzheimer%27s%20Disease_Week1_Week2/VIEW_WEEK3.bat) to browse the processed volumes after running the project.
 
 ## Results from OASIS-2 Part 1
 
 All **209 MRI sessions** in Part 1 matched a clinical visit. The clinical table covers 373 visits in total. The pipeline keeps the 164 visits without a Part 1 scan in the audit records and excludes them from the paired feature matrices.
 
-| Check | Result from 22 December 2026 |
+| Check | Verified Part 1 results |
 | --- | --- |
 | [Scan coverage](aggregate_results/week1/coverage_report.csv) | 771 standard acquisitions passed technical checks across 209 sessions |
 | [Participant split](aggregate_results/week2/split_summary.csv) | 82 people with paired visits, split into training, validation and test sets |
 | [Leakage checks](aggregate_results/week2/verification.json) | Zero shared participants and zero identical voxel arrays across splits |
 | [Export verification](aggregate_results/export_checks.json) | Independent calculations reproduced all seven feature columns and the labels for 209 visits |
+| [Combined dataset](OASIS2_Weeks_1_2_3_Report.pdf) | 209 clinical rows linked to 209 normalized MRI files, with zero exclusions during MRI preprocessing |
 
 The [repeat run](aggregate_results/TEST_RESULTS.txt) reproduced the 20 December results. All 1,849 extracted files matched the original archive byte for byte.
 
@@ -60,7 +75,7 @@ data/input/
 └── oasis_longitudinal.csv
 ```
 
-Double-click [RUN_WEEK1_WEEK2.bat](Alzheimer%27s%20Disease_Week1_Week2/RUN_WEEK1_WEEK2.bat) on Windows. The project runs both weeks, verifies the exports and archive, and opens the [updated PDF](OASIS2_Weeks_1_2_Report.pdf). A successful run replaces the report and removes earlier generated PDF and Markdown reports. Private data and audit records stay in place. See the [step-by-step guide](Alzheimer%27s%20Disease_Week1_Week2/README.md) for details. The extraction cache used about 26 GB in the recorded run. Open `outputs/latest_run.txt` to locate the latest successful run.
+Run [RUN_PROJECT.bat](RUN_PROJECT.bat) from the repository root. The first run checks the extracted files against the archive. The extraction cache used about 26 GB in the recorded run. Open `outputs/latest_run.txt` in the project subdirectory to locate the clinical run. The individual weekly launchers remain available for separate checks.
 
 > [!IMPORTANT]
 > Keep source files, participant records, feature matrices, generated viewers and MRI previews private. This repository includes the empty viewer templates, synthetic tests and aggregate results.

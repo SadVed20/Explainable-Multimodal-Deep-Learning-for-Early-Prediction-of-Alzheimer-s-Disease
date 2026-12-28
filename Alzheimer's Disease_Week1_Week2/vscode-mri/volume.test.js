@@ -5,7 +5,8 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { parseHeader, readPair } = require('./volume');
+const { gzipSync } = require('node:zlib');
+const { parseHeader, readPair, readVolume } = require('./volume');
 
 function makeHeader(endian) {
   const buf = Buffer.alloc(348);
@@ -62,4 +63,58 @@ test('rejects single-file magic and extra time points', () => {
   assert.throws(() => parseHeader(header), /3D volume/);
   header.write('n+1\0', 344);
   assert.throws(() => parseHeader(header), /paired NIfTI/);
+});
+
+function singleVolume() {
+  const buf = Buffer.alloc(352 + 12 * 4);
+  makeHeader('LE').copy(buf);
+  buf.write('n+1\0', 344);
+  buf.writeFloatLE(352, 108);
+  buf.writeFloatLE(1, 76);
+  buf.writeInt16LE(1, 252);
+  buf.writeInt16LE(1, 254);
+  [1, 1, 1.25].forEach((step, axis) => buf.writeFloatLE(step, 280 + 20 * axis));
+  for (let i = 0; i < 12; i++) buf.writeFloatLE(i - 3, 352 + 4 * i);
+  return buf;
+}
+
+test('compressed and uncompressed volumes show the same slices and black zero padding', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oasis-week3-'));
+  const file = path.join(dir, 'test.nii');
+  const gz = file + '.gz';
+  const volume = singleVolume();
+  await fs.writeFile(file, volume);
+  await fs.writeFile(gz, gzipSync(volume));
+  t.after(async () => {
+    await fs.unlink(file);
+    await fs.unlink(gz);
+    await fs.rmdir(dir);
+  });
+  const scan = await readVolume(gz);
+  assert.equal(scan.ras, true);
+  assert.equal(scan.offset, 352);
+  assert.equal(scan.min, -3);
+  assert.equal(scan.max, 8);
+  assert.deepEqual(scan.pixels, (await readVolume(file)).pixels);
+  const pixels = new Uint8Array(scan.pixels);
+  assert.equal(pixels[3], 0);
+  assert.equal(pixels[11], 255);
+  assert.ok(pixels[1] > 0);
+  volume.writeFloatLE(2, 112);
+  volume.writeFloatLE(-1, 116);
+  await fs.writeFile(file, volume);
+  assert.equal((await readVolume(file)).min, -7);
+  await fs.writeFile(gz, gzipSync(volume.subarray(0, 370)));
+  await assert.rejects(readVolume(gz), /incomplete/);
+});
+
+test('unknown or conflicting axes do not get RAS labels', () => {
+  const bytes = singleVolume();
+  bytes.writeFloatLE(-1, 280);
+  assert.equal(parseHeader(bytes, true).ras, false);
+  bytes.writeInt16LE(0, 254);
+  bytes.writeInt16LE(0, 252);
+  assert.equal(parseHeader(bytes, true).ras, false);
+  bytes.writeFloatLE(0, 108);
+  assert.throws(() => parseHeader(bytes, true), /offset/);
 });

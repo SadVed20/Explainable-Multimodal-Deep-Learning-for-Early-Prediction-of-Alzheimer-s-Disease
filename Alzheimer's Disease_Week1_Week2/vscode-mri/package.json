@@ -1,9 +1,9 @@
 {
   "name": "oasis-mri-pair-viewer",
-  "displayName": "OASIS MRI Pair Viewer",
-  "description": "Inspect paired .nifti.hdr and .nifti.img scans locally in a read-only slice viewer.",
+  "displayName": "OASIS MRI Slice Viewer",
+  "description": "Browse Week 03 NIfTI volumes and raw OASIS MRI pairs locally in VS Code.",
   "publisher": "local-oasis",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -17,11 +17,23 @@
     }
   },
   "contributes": {
+    "commands": [
+      {
+        "command": "oasis.openWeek3",
+        "title": "OASIS: Open Week 03 MRI"
+      }
+    ],
     "customEditors": [
       {
         "viewType": "oasis.mriPair",
-        "displayName": "MRI Pair Viewer",
+        "displayName": "MRI Slice Viewer",
         "selector": [
+          {
+            "filenamePattern": "**/outputs/week3/**/*.nii.gz"
+          },
+          {
+            "filenamePattern": "**/outputs/week3/**/*.nii"
+          },
           {
             "filenamePattern": "*.nifti.hdr"
           },
